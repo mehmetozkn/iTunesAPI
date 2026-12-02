@@ -142,7 +142,7 @@ extension SearchViewController: SearchDisplayLogic {
             .filter { urls[$0] == viewModel.url }
             .forEach { index in
                 let cell = collectionView.cellForItem(at: IndexPath(item: index, section: 0)) as? ScreenshotCell
-                cell?.setImage(viewModel.image)
+                cell?.setImage(viewModel.image, isFavorite: viewModel.isFavorite)
             }
     }
 
@@ -194,12 +194,13 @@ extension SearchViewController: UICollectionViewDataSource {
         cell.setImage(images[urls[indexPath.item]])
         return cell
     }
-    
+   
 }
 
 // MARK: - UICollectionViewDelegateFlowLayout
 extension SearchViewController: UICollectionViewDelegateFlowLayout {
 
+    
     func collectionView(_ collectionView: UICollectionView,
                         layout collectionViewLayout: UICollectionViewLayout,
                         sizeForItemAt indexPath: IndexPath) -> CGSize {
@@ -209,7 +210,7 @@ extension SearchViewController: UICollectionViewDelegateFlowLayout {
     }
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-        interactor?.selectScreenshot(request: .init(index: indexPath.item))
+        interactor?.favoriteImage(request: .init(index: indexPath.item))
+        
     }
-    
 }
