@@ -14,7 +14,7 @@ enum SearchConfigurator {
     static func makeScene() -> UIViewController {
         let storage = ImageInMemoryStorage()
         let interactor = SearchInteractor(searchWorker: SearchWorker(networkClient: NetworkClient()),
-                                          imageDownloadWorker: ImageDownloadWorker(storage: storage))
+                                          imageDownloadWorker: ImageDownloadWorker(storage: storage), imageStorage: storage)
         let presenter = SearchPresenter()
         let router = SearchRouter()
         let viewController = SearchViewController()
@@ -23,6 +23,7 @@ enum SearchConfigurator {
         viewController.interactor = interactor
         viewController.router = router
         interactor.presenter = presenter
+        presenter.memoryStorage = storage
         presenter.viewController = viewController
         router.viewController = viewController
         router.dataStore = interactor

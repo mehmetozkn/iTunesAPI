@@ -33,6 +33,7 @@ enum Search {
         struct ViewModel {
             let url: URL
             let image: UIImage
+            let isFavorite: Bool
         }
     }
 
@@ -51,6 +52,7 @@ enum Search {
             let index: Int
         }
         struct Response {}
-        struct ViewModel {}
+        struct ViewModel {
+        }
     }
 }

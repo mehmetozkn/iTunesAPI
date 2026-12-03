@@ -11,6 +11,8 @@ import SnapKit
 final class ScreenshotCell: UICollectionViewCell {
 
     static let reuseIdentifier = "ScreenshotCell"
+    
+    var isFavorite = false
 
     private let imageView: UIImageView = {
         let imageView = UIImageView()
@@ -34,13 +36,20 @@ final class ScreenshotCell: UICollectionViewCell {
     // Hücre tekrar kullanılırken eski imaj görünmesin
     override func prepareForReuse() {
         super.prepareForReuse()
-        setImage(nil)
+        setImage(nil, isFavorite: false)
     }
 
     // nil ise imaj henüz inmemiştir, loading gösterilir
-    func setImage(_ image: UIImage?) {
+    func setImage(_ image: UIImage?, isFavorite: Bool) {
         imageView.image = image
         image == nil ? activityIndicator.startAnimating() : activityIndicator.stopAnimating()
+        if isFavorite {
+            contentView.backgroundColor = .red
+            imageView.alpha = 0.5
+        } else {
+            contentView.backgroundColor = .secondarySystemBackground
+            imageView.alpha = 1
+        }
     }
 
     private func setupUI() {

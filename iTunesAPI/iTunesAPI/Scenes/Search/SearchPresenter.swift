@@ -17,9 +17,8 @@ protocol SearchPresentationLogic {
 // Interactor'dan gelen veriyi ekranda gösterilecek hale getirir
 final class SearchPresenter {
 
-    // Retain cycle olmaması için weak
+    var memoryStorage : ImageInMemoryStorageProtocol?
     weak var viewController: SearchDisplayLogic?
-
     static let placeholderImage = UIImage(systemName: "photo") ?? UIImage()
 }
 
@@ -39,9 +38,11 @@ extension SearchPresenter: SearchPresentationLogic {
     }
 
     func presentImage(response: Search.LoadImage.Response) {
-        // İndirme başarısızsa placeholder gösterilir
         let image = response.image ?? Self.placeholderImage
-        viewController?.displayImage(viewModel: .init(url: response.url, image: image))
+        
+        viewController?.displayImage(viewModel: .init(url: response.url,
+                                                      image: image,
+                                                      isFavorite: memoryStorage?.isFavorite(url: response.url) ?? false))
     }
 
     func presentError(response: Search.Failure.Response) {

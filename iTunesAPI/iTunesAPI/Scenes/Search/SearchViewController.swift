@@ -23,6 +23,7 @@ final class SearchViewController: UIViewController {
     // Ekranın gösterdiği state
     private var urls: [URL] = []
     private var images: [URL: UIImage] = [:]
+    private var favorites: [URL: Bool] = [:]
 
     // Debounce: kullanıcı yazmayı bırakınca arama yapılır
     private var searchWorkItem: DispatchWorkItem?
@@ -136,13 +137,14 @@ extension SearchViewController: SearchDisplayLogic {
         // Eski aramadan gelen imaj yoksayılır
         guard urls.contains(viewModel.url) else { return }
         images[viewModel.url] = viewModel.image
+        favorites[viewModel.url] = viewModel.isFavorite
 
         // Sadece ekranda görünen hücreler güncellenir, diğerleri cellForItemAt'te alır
         urls.indices
             .filter { urls[$0] == viewModel.url }
             .forEach { index in
                 let cell = collectionView.cellForItem(at: IndexPath(item: index, section: 0)) as? ScreenshotCell
-                cell?.setImage(viewModel.image)
+                cell?.setImage(viewModel.image, isFavorite: viewModel.isFavorite)
             }
     }
 
@@ -191,15 +193,16 @@ extension SearchViewController: UICollectionViewDataSource {
                                                             for: indexPath) as? ScreenshotCell else {
             return UICollectionViewCell()
         }
-        cell.setImage(images[urls[indexPath.item]])
+        cell.setImage(images[urls[indexPath.item]], isFavorite: favorites[urls[indexPath.item]] ?? false)
         return cell
     }
-    
+   
 }
 
 // MARK: - UICollectionViewDelegateFlowLayout
 extension SearchViewController: UICollectionViewDelegateFlowLayout {
 
+    
     func collectionView(_ collectionView: UICollectionView,
                         layout collectionViewLayout: UICollectionViewLayout,
                         sizeForItemAt indexPath: IndexPath) -> CGSize {
@@ -209,7 +212,8 @@ extension SearchViewController: UICollectionViewDelegateFlowLayout {
     }
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        interactor?.favoriteImage(request: .init(index: indexPath.item))
         interactor?.selectScreenshot(request: .init(index: indexPath.item))
+        
     }
-    
 }
